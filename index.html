@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,7 +50,7 @@ button {
     color: black;
 }
 
-/* JUMPSCARE */
+/* FULLSCREEN JUMPSCARE */
 #scare {
     display: none;
     position: fixed;
@@ -65,38 +66,33 @@ button {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    animation: nightmare 0.13s steps(1) infinite;
+    animation: colorFlip 1.5s steps(1) infinite;
 }
 
-/* Rapid image color flipping */
-@keyframes nightmare {
+/* COLOR EFFECT */
+@keyframes colorFlip {
     0% {
-        filter: invert(0) hue-rotate(0deg);
-        transform: scale(1);
+        filter: none;
     }
 
     25% {
         filter: invert(1);
-        transform: scale(1.05);
     }
 
     50% {
-        filter: invert(0) hue-rotate(180deg);
-        transform: scale(1.02);
+        filter: hue-rotate(180deg);
     }
 
     75% {
         filter: invert(1) hue-rotate(90deg);
-        transform: scale(1.08);
     }
 
     100% {
-        filter: invert(0) hue-rotate(360deg);
-        transform: scale(1);
+        filter: none;
     }
 }
 
-/* Lightning flash overlay */
+/* LIGHTNING */
 #lightning {
     position: absolute;
     inset: 0;
@@ -106,16 +102,17 @@ button {
     z-index: 2;
 }
 
-#sound {
-    display: none;
+/* HIDE VIDEO PERMANENTLY */
+#sound,
+video {
+    display: none !important;
 }
-
-/* Audio-only video */
 </style>
 </head>
 
 <body>
 
+<!-- COOKIE POPUP -->
 <div class="cookie-box" id="cookies">
     <h2>🍪 Cookie Consent</h2>
 
@@ -128,16 +125,19 @@ button {
     <button id="reject">Reject</button>
 </div>
 
+<!-- JUMPSCARE IMAGE -->
 <div id="scare">
     <img src="jumpscare.png" alt="Jumpscare">
     <div id="lightning"></div>
 </div>
 
+<!-- HIDDEN AUDIO SOURCE -->
 <video
     id="sound"
     src="fnaflikejumpscare.mp4"
     preload="auto"
-    playsinline>
+    playsinline
+    hidden>
 </video>
 
 <script>
@@ -148,11 +148,17 @@ const scare = document.getElementById("scare");
 const sound = document.getElementById("sound");
 const lightning = document.getElementById("lightning");
 
-let audioContext;
+let started = false;
 
 accept.addEventListener("click", async () => {
 
+    if (started) return;
+    started = true;
+
+    // Hide cookies
     cookies.style.display = "none";
+
+    // Show jumpscare
     scare.style.display = "block";
 
     // Enter fullscreen
@@ -162,26 +168,24 @@ accept.addEventListener("click", async () => {
         console.log("Fullscreen unavailable:", error);
     }
 
-    // Lightning flashes
+    // Lightning effect
     function lightningFlash() {
-        const duration = Math.random() * 100 + 40;
-
-        lightning.style.opacity = Math.random() * 0.9 + 0.1;
+        lightning.style.opacity = "0.65";
 
         setTimeout(() => {
-            lightning.style.opacity = 0;
-        }, duration);
+            lightning.style.opacity = "0";
+        }, 120);
 
         setTimeout(() => {
             lightningFlash();
-        }, Math.random() * 450 + 150);
+        }, Math.random() * 1500 + 1000);
     }
 
     lightningFlash();
 
     // Play hidden video audio with 2x digital gain
     try {
-        audioContext = new AudioContext();
+        const audioContext = new AudioContext();
 
         const source =
             audioContext.createMediaElementSource(sound);
@@ -200,11 +204,13 @@ accept.addEventListener("click", async () => {
 
     } catch (error) {
         console.log("Audio error:", error);
+
         sound.volume = 1;
         await sound.play();
     }
 });
 
+// Reject cookies
 reject.addEventListener("click", () => {
     cookies.innerHTML = `
         <h2>Cookies rejected!</h2>
