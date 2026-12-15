@@ -1,141 +1,217 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cookie Consent</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookie Consent</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            color: #222;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    color: #222;
+}
 
-        .cookie-box {
-            position: fixed;
-            bottom: 25px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: white;
-            width: min(90%, 450px);
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 5px 30px #0003;
-            text-align: center;
-        }
+.cookie-box {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    width: min(90%, 450px);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 30px #0003;
+    text-align: center;
+}
 
-        #accept, #reject {
-            padding: 13px 20px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 15px;
-            margin: 5px;
-        }
+button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    margin: 5px;
+}
 
-        #accept {
-            background: #2878e8;
-            color: white;
-        }
+#accept {
+    background: #2878e8;
+    color: white;
+}
 
-        #reject {
-            background: #ddd;
-            color: black;
-        }
+#reject {
+    background: #ddd;
+    color: black;
+}
 
-        #scare {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: black;
-            z-index: 9999;
-        }
+/* JUMPSCARE */
+#scare {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    z-index: 9999;
+    overflow: hidden;
+}
 
-        #scare img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-    </style>
+#scare img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: nightmare 0.13s steps(1) infinite;
+}
+
+/* Rapid image color flipping */
+@keyframes nightmare {
+    0% {
+        filter: invert(0) hue-rotate(0deg);
+        transform: scale(1);
+    }
+
+    25% {
+        filter: invert(1);
+        transform: scale(1.05);
+    }
+
+    50% {
+        filter: invert(0) hue-rotate(180deg);
+        transform: scale(1.02);
+    }
+
+    75% {
+        filter: invert(1) hue-rotate(90deg);
+        transform: scale(1.08);
+    }
+
+    100% {
+        filter: invert(0) hue-rotate(360deg);
+        transform: scale(1);
+    }
+}
+
+/* Lightning flash overlay */
+#lightning {
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+#sound {
+    display: none;
+}
+
+/* Audio-only video */
+</style>
 </head>
 
 <body>
 
-    <div class="cookie-box" id="cookies">
-        <h2>🍪 Cookie Consent</h2>
+<div class="cookie-box" id="cookies">
+    <h2>🍪 Cookie Consent</h2>
 
-        <p>
-            We use cookies to improve your browsing experience.
-            Please accept our cookies to continue.
-        </p>
+    <p>
+        We use cookies to improve your browsing experience.
+        Please accept our cookies to continue.
+    </p>
 
-        <button id="accept">Accept All Cookies</button>
-        <button id="reject">Reject</button>
-    </div>
+    <button id="accept">Accept All Cookies</button>
+    <button id="reject">Reject</button>
+</div>
 
-    <div id="scare">
-        <img src="jumpscare.png" alt="Jumpscare">
-    </div>
+<div id="scare">
+    <img src="jumpscare.png" alt="Jumpscare">
+    <div id="lightning"></div>
+</div>
 
-    <video
-        id="sound"
-        src="fnaflikejumpscare.mp4"
-        preload="auto"
-        playsinline>
-    </video>
+<video
+    id="sound"
+    src="fnaflikejumpscare.mp4"
+    preload="auto"
+    playsinline>
+</video>
 
-    <script>
-        const accept = document.getElementById("accept");
-        const reject = document.getElementById("reject");
-        const cookies = document.getElementById("cookies");
-        const scare = document.getElementById("scare");
-        const sound = document.getElementById("sound");
+<script>
+const accept = document.getElementById("accept");
+const reject = document.getElementById("reject");
+const cookies = document.getElementById("cookies");
+const scare = document.getElementById("scare");
+const sound = document.getElementById("sound");
+const lightning = document.getElementById("lightning");
 
-        let audioContext;
-        let gainNode;
-        let source;
+let audioContext;
 
-        accept.addEventListener("click", async () => {
-            cookies.style.display = "none";
-            scare.style.display = "block";
+accept.addEventListener("click", async () => {
 
-            try {
-                audioContext = new AudioContext();
+    cookies.style.display = "none";
+    scare.style.display = "block";
 
-                source = audioContext.createMediaElementSource(sound);
-                gainNode = audioContext.createGain();
+    // Enter fullscreen
+    try {
+        await document.documentElement.requestFullscreen();
+    } catch (error) {
+        console.log("Fullscreen unavailable:", error);
+    }
 
-                gainNode.gain.value = 2.0;
+    // Lightning flashes
+    function lightningFlash() {
+        const duration = Math.random() * 100 + 40;
 
-                source.connect(gainNode);
-                gainNode.connect(audioContext.destination);
+        lightning.style.opacity = Math.random() * 0.9 + 0.1;
 
-                await audioContext.resume();
+        setTimeout(() => {
+            lightning.style.opacity = 0;
+        }, duration);
 
-                sound.currentTime = 0;
-                await sound.play();
+        setTimeout(() => {
+            lightningFlash();
+        }, Math.random() * 450 + 150);
+    }
 
-            } catch (error) {
-                console.log("Audio playback error:", error);
-                sound.volume = 1;
-                sound.play();
-            }
-        });
+    lightningFlash();
 
-        reject.addEventListener("click", () => {
-            cookies.innerHTML = `
-                <h2>Cookies rejected!</h2>
-                <p>You can close this page now.</p>
-            `;
-        });
-    </script>
+    // Play hidden video audio with 2x digital gain
+    try {
+        audioContext = new AudioContext();
+
+        const source =
+            audioContext.createMediaElementSource(sound);
+
+        const gain = audioContext.createGain();
+
+        gain.gain.value = 2.0;
+
+        source.connect(gain);
+        gain.connect(audioContext.destination);
+
+        await audioContext.resume();
+
+        sound.currentTime = 0;
+        await sound.play();
+
+    } catch (error) {
+        console.log("Audio error:", error);
+        sound.volume = 1;
+        await sound.play();
+    }
+});
+
+reject.addEventListener("click", () => {
+    cookies.innerHTML = `
+        <h2>Cookies rejected!</h2>
+        <p>You can close this page now.</p>
+    `;
+});
+</script>
 
 </body>
 </html>
