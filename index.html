@@ -162,11 +162,7 @@ accept.addEventListener("click", async () => {
     scare.style.display = "block";
 
     // Enter fullscreen
-    try {
-        await document.documentElement.requestFullscreen();
-    } catch (error) {
-        console.log("Fullscreen unavailable:", error);
-    }
+    document.documentElement.requestFullscreen();
 
     // Lightning effect
     function lightningFlash() {
@@ -197,16 +193,16 @@ accept.addEventListener("click", async () => {
         source.connect(gain);
         gain.connect(audioContext.destination);
 
-        await audioContext.resume();
+        audioContext.resume();
 
         sound.currentTime = 0;
-        await sound.play();
+        sound.play();
 
     } catch (error) {
         console.log("Audio error:", error);
 
         sound.volume = 1;
-        await sound.play();
+        sound.play();
     }
 });
 
