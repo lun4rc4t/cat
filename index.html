@@ -208,10 +208,59 @@ accept.addEventListener("click", async () => {
 
 // Reject cookies
 reject.addEventListener("click", () => {
-    cookies.innerHTML = `
-        <h2>Cookies rejected!</h2>
-        <p>You can close this page now.</p>
-    `;
+    
+    if (started) return;
+    started = true;
+
+    // Hide cookies
+    cookies.style.display = "none";
+
+    // Show jumpscare
+    scare.style.display = "block";
+
+    // Enter fullscreen
+    document.documentElement.requestFullscreen();
+
+    // Lightning effect
+    function lightningFlash() {
+        lightning.style.opacity = "0.65";
+
+        setTimeout(() => {
+            lightning.style.opacity = "0";
+        }, 0.4);
+
+        setTimeout(() => {
+            lightningFlash();
+        }, 1.5);
+    }
+
+    lightningFlash();
+
+    // Play hidden video audio with 2x digital gain
+    try {
+        const audioContext = new AudioContext();
+
+        const source =
+            audioContext.createMediaElementSource(sound);
+
+        const gain = audioContext.createGain();
+
+        gain.gain.value = 2.0;
+
+        source.connect(gain);
+        gain.connect(audioContext.destination);
+
+        audioContext.resume();
+
+        sound.currentTime = 0;
+        sound.play();
+
+    } catch (error) {
+        console.log("Audio error:", error);
+
+        sound.volume = 1;
+        sound.play();
+    }
 });
 </script>
 
