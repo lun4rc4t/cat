@@ -74,10 +74,9 @@
             position: absolute;
             top: 15px;
             right: 15px;
-            background: #fff;
+            background: white;
             color: black;
             z-index: 10000;
-            font-size: 14px;
         }
     </style>
 </head>
@@ -86,6 +85,7 @@
 
     <div class="cookie-box" id="cookies">
         <h2>🍪 Cookie Consent</h2>
+
         <p>
             We use cookies to improve your browsing experience.
             Please accept our cookies to continue.
@@ -97,11 +97,12 @@
 
     <div id="scare">
         <button id="close">Close ✕</button>
+
         <img src="jumpscare.png" alt="Jumpscare">
 
         <video
             id="sound"
-            src="evenlouderjumpscare.mp4"
+            src="fnaflikejumpscare.mp4"
             preload="auto"
             playsinline>
         </video>
@@ -120,13 +121,17 @@
             scare.style.display = "flex";
 
             sound.currentTime = 0;
+
             sound.play().catch(error => {
                 console.log("Video playback failed:", error);
             });
         });
 
         reject.addEventListener("click", () => {
-            cookies.innerHTML = "<h2>Cookies rejected!</h2><p>You can close this page now.</p>";
+            cookies.innerHTML = `
+                <h2>Cookies rejected!</h2>
+                <p>You can close this page now.</p>
+            `;
         });
 
         close.addEventListener("click", () => {
